@@ -35,6 +35,8 @@ import math
 import ipaddress
 import datetime as dt
 import requests
+import os
+
 import tiktoken
 from urllib.parse import (quote_plus, urlparse, parse_qs, urljoin,
                           urlencode, urlunparse)
@@ -86,13 +88,22 @@ TRACKING_PARAMS = {
 
 # Initialize models globally (blocks the stdio thread during inference;
 # acceptable for single-user desktop use).
-try:
-    print("Loading ML models...", file=sys.stderr)
-    bi_encoder = SentenceTransformer("all-MiniLM-L6-v2")
-    cross_encoder = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
-except Exception as e:
-    sys.stderr.write(f"FATAL: Model init failed: {e}\n")
-    sys.exit(1)
+
+os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
+bi_encoder = None
+cross_encoder = None
+
+def _load_models() -> None:
+    global bi_encoder, cross_encoder
+    if bi_encoder is not None:
+        return
+    try:
+        print("Loading ML models...", file=sys.stderr)
+        bi_encoder = SentenceTransformer("all-MiniLM-L6-v2")
+        cross_encoder = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
+    except Exception as e:
+        sys.stderr.write(f"FATAL: Model init failed: {e}\n")
+        sys.exit(1)
 
 # ======================================================================
 # SECURITY & FETCH ENGINE  (UNCHANGED from v15)
@@ -506,6 +517,7 @@ def process_and_segment(html_data, record):
 # ======================================================================
 
 def run_deep_search_retrieval(query: str) -> str:
+    _load_models()
     records = fetch_organic_index(query)
     if not records:
         return "ERROR: Search layer could not resolve any result links."
