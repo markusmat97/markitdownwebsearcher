@@ -321,6 +321,10 @@ def _searxng_page(query, pageno, time_range):
         }
         if time_range:
             params["time_range"] = time_range
+
+        print(f"SEARXNG INPUT: query={query!r} pageno={pageno} "
+              f"time_range={time_range!r}", file=sys.stderr)
+
         resp = requests.get(
             SEARXNG_URL,
             params=params,
@@ -331,7 +335,11 @@ def _searxng_page(query, pageno, time_range):
             print(f"SEARXNG: non-200 status {resp.status_code} (page {pageno})",
                   file=sys.stderr)
             return []
-        return resp.json().get("results", []) or []
+        results = resp.json().get("results", []) or []
+        print(f"SEARXNG OUTPUT: page={pageno} status={resp.status_code} "
+              f"result_count={len(results)} "
+              f"urls={[r.get('url') for r in results][:5]}", file=sys.stderr)
+        return results
     except Exception as ex:
         print(f"SEARXNG ERROR (page {pageno}): {type(ex).__name__}: {ex}",
               file=sys.stderr)
