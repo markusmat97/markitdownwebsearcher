@@ -322,8 +322,11 @@ def _searxng_page(query, pageno, time_range):
         if time_range:
             params["time_range"] = time_range
 
-        print(f"SEARXNG INPUT: query={query!r} pageno={pageno} "
-              f"time_range={time_range!r}", file=sys.stderr)
+        print(f"\n{'='*60}\nSEARXNG REQUEST\n{'='*60}\n"
+              f"Query      : {query!r}\n"
+              f"Page       : {pageno}\n"
+              f"Time Range : {time_range!r}\n"
+              f"{'='*60}", file=sys.stderr)
 
         resp = requests.get(
             SEARXNG_URL,
@@ -335,11 +338,17 @@ def _searxng_page(query, pageno, time_range):
             print(f"SEARXNG: non-200 status {resp.status_code} (page {pageno})",
                   file=sys.stderr)
             return []
+        
         results = resp.json().get("results", []) or []
-        print(f"SEARXNG OUTPUT: page={pageno} status={resp.status_code} "
-              f"result_count={len(results)} "
-              f"urls={[r.get('url') for r in results][:5]}", file=sys.stderr)
+        sample_urls = [r.get("url") for r in results][:5]
+        url_lines = "\n".join(f"  - {u}" for u in sample_urls)
+        print(f"\n{'-'*60}\nSEARXNG RESPONSE (page {pageno})\n{'-'*60}\n"
+              f"Status      : {resp.status_code}\n"
+              f"Results     : {len(results)}\n"
+              f"Sample URLs :\n{url_lines}\n"
+              f"{'-'*60}", file=sys.stderr)
         return results
+    
     except Exception as ex:
         print(f"SEARXNG ERROR (page {pageno}): {type(ex).__name__}: {ex}",
               file=sys.stderr)
@@ -644,7 +653,16 @@ def run_deep_search_retrieval(query: str) -> str:
                    f"- Distinct sources returned: {len(selected)}\n"
                    f"- Output tokens: {distilled_tokens}\n"
                    f"{ratio_line}")
-    print(f"TOOL OUTPUT (last 500 chars): {final_text[-500:]!r}", file=sys.stderr)
+    ratio_display = f"{pct:.1f}%" if raw_tokens > 0 else "N/A"
+    print(f"\n{'#'*60}\nTOOL OUTPUT SUMMARY\n{'#'*60}\n"
+          f"Fetched URLs        : {attempted}\n"
+          f"Yielded Text        : {yielded}\n"
+          f"Failed              : {failed}\n"
+          f"Distinct Sources    : {len(selected)}\n"
+          f"Output Tokens       : {distilled_tokens}\n"
+          f"Raw Extracted Tokens: {raw_tokens}\n"
+          f"Distillation Ratio  : {ratio_display}\n"
+          f"{'#'*60}", file=sys.stderr)
     return final_text
 
 # ======================================================================
