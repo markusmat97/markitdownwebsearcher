@@ -634,7 +634,7 @@ def run_deep_search_retrieval(query: str) -> str:
     if raw_tokens > 0:
         pct = (distilled_tokens / raw_tokens) * 100
         ratio_line = (f"- Output is ~{pct:.1f}% of the {raw_tokens} tokens "
-                      f"extracted from result pages (rough heuristic, not a "
+                      f"extracted from result pages (not a "
                       f"comparison to any external search tool).")
     else:
         ratio_line = "- Raw extraction token count unavailable."
@@ -644,6 +644,7 @@ def run_deep_search_retrieval(query: str) -> str:
                    f"- Distinct sources returned: {len(selected)}\n"
                    f"- Output tokens: {distilled_tokens}\n"
                    f"{ratio_line}")
+    print(f"TOOL OUTPUT (last 500 chars): {final_text[-500:]!r}", file=sys.stderr)
     return final_text
 
 # ======================================================================
