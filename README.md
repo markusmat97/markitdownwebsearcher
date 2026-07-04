@@ -72,6 +72,22 @@ These constants are at the top of `deepsearch-mcp.py`. If you change a value, up
 - **Large pages get cut off**. Anything over 5 MB is dropped mid-download. Most articles are fine, but long Wikipedia pages and legal documents sometimes don't make it through. I ran into this a few times during testing and just accepted it as a tradeoff.
 
 
+## Output Summary
+
+- **an output summary for a deepsearch with claude and the mcp tool**
+
+| Metric                | Value   |
+|-----------------------|---------|
+| Fetched URLs          | 115     |
+| Yielded Text          | 84      |
+| Failed                | 31      |
+| Distinct Sources      | 48      |
+| Output Tokens         | 4963    |
+| Raw Extracted Tokens  | 992610  |
+| Distillation Ratio    | 0.5%    |
+
+
+
 ## License
 
 [MIT ]
